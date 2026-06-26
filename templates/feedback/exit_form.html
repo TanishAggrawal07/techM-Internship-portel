@@ -1,0 +1,98 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Intern Exit Management — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Exit Management Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-box-arrow-right text-primary me-2"></i>Intern Separation &amp; Closure Audit</h5>
+        <p class="text-muted small mb-0">Record exit clearance and generate internship closure certificates for <strong>{{ app.requisition_id }}</strong></p>
+      </div>
+      <div class="card-body p-4">
+        
+        <div class="bg-light p-3 rounded-3 mb-4 small">
+          <div class="row g-2">
+            <div class="col-md-6">Intern Name: <strong>{{ app.full_name }}</strong></div>
+            <div class="col-md-6">GID Code: <strong>{{ app.gid }}</strong></div>
+            <div class="col-md-6">Domain Category: {{ app.get_internship_type_display }}</div>
+            <div class="col-md-6">Joining Location: {{ app.preferred_location }}</div>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" id="exit-clearance-form">
+          {% csrf_token %}
+          
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Separation Parameters</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="id_exit_date" class="form-label fw-semibold">Exit / Closure Date</label>
+              <input type="date" class="form-control" name="exit_date" id="id_exit_date" 
+                     value="{{ exit_record.exit_date|date:'Y-m-d'|default:'' }}" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_exit_reason" class="form-label fw-semibold">Closure Reason</label>
+              <select class="form-select" name="exit_reason" id="id_exit_reason" required>
+                <option value="COMPLETED" {% if exit_record.exit_reason == 'COMPLETED' %}selected{% endif %}>Standard Completion of Placement</option>
+                <option value="EARLY_DISCONTINUED" {% if exit_record.exit_reason == 'EARLY_DISCONTINUED' %}selected{% endif %}>Early Separation / Voluntary Discontinuation</option>
+              </select>
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Clearance Checklists</h6>
+          <div class="mb-4">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="final_evaluation_done" id="id_final_evaluation_done" {% if exit_record.final_evaluation_done %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_final_evaluation_done">Final performance review evaluation submitted</label>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="assets_returned" id="id_assets_returned" {% if exit_record.assets_returned %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_assets_returned">All physical hardware &amp; laptops returned to IT Hub</label>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="access_revoked" id="id_access_revoked" {% if exit_record.access_revoked %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_access_revoked">Active Directory GID logins &amp; email access revoked</label>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="certificate_issued" id="id_certificate_issued" {% if exit_record.certificate_issued %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_certificate_issued">Internship completion certificate generated</label>
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Certificate Attachment &amp; Logs</h6>
+          <div class="mb-3">
+            <label for="id_certificate_file" class="form-label fw-semibold">Completion Certificate (PDF / Image)</label>
+            <input type="file" class="form-control" name="certificate_file" id="id_certificate_file" accept=".pdf,.png,.jpg,.jpeg">
+            {% if exit_record.certificate_file %}
+              <div class="form-text mt-1 text-success">
+                Current certificate: <a href="{{ exit_record.certificate_file.url }}" target="_blank">{{ exit_record.certificate_file.name }}</a>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="id_exit_remarks" class="form-label fw-semibold">Exit Audit Remarks</label>
+            <textarea class="form-control" name="exit_remarks" id="id_exit_remarks" rows="3" 
+                      placeholder="Comment on internship exit clearances or reason for discontinuation...">{{ exit_record.exit_remarks }}</textarea>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'feedback:queue' %}" class="btn btn-outline-secondary">Cancel</a>
+            <div class="d-flex gap-2">
+              <button type="submit" name="action" value="save" class="btn btn-secondary">Save Progress</button>
+              <button type="submit" name="action" value="close" class="btn btn-danger px-4">Approve Exit &amp; Archive</button>
+            </div>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

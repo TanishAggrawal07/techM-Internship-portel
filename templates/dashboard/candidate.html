@@ -1,0 +1,182 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Candidate Dashboard — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Candidate Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h1>Welcome, {{ request.user.first_name|default:request.user.username }}!</h1>
+    <p>Track your internship application lifecycle here</p>
+  </div>
+  {% if window_open or not window %}
+    <a href="{% url 'candidates:caf_create' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i> Start New Application (CAF)
+    </a>
+  {% endif %}
+</div>
+
+<!-- Window & Draft Banner -->
+<div class="row g-4 mb-4">
+  <div class="col-12">
+    {% if window_open %}
+      <div class="alert alert-success d-flex align-items-center gap-3 p-3 shadow-sm border-0" style="background-color: #d1e7dd; color: #0f5132; border-left: 5px solid #198754 !important; border-radius: var(--radius-md);">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>
+          <strong>Active Recruitment Window:</strong> The <strong>{{ window }}</strong> is currently open! Submit your CAF form to be considered.
+          {% if has_active_draft %}
+            You have a draft application in progress. <a href="{% url 'candidates:my_applications' %}" class="alert-link">Resume draft &rarr;</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-warning d-flex align-items-center gap-3 p-3 shadow-sm border-0" style="background-color: #fff3cd; color: #664d03; border-left: 5px solid #ffc107 !important; border-radius: var(--radius-md);">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <div>
+          <strong>Recruitment Closed:</strong> The standard application windows run during <strong>April</strong> &amp; <strong>October</strong> only. 
+          {% if settings.BYPASS_WINDOW_VALIDATION %}
+            <span class="badge bg-danger ms-2">Developer Bypass Active</span> Applications are permitted for testing.
+          {% else %}
+            New applications are not accepted at this time.
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3 d-flex flex-row align-items-center gap-3 h-100 shadow-sm border-0">
+      <div class="rounded-3 p-3 bg-opacity-10 bg-primary text-primary d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <div>
+        <h3 class="mb-0 fw-bold">{{ total_applications }}</h3>
+        <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Total Applications</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-3 d-flex flex-row align-items-center gap-3 h-100 shadow-sm border-0">
+      <div class="rounded-3 p-3 bg-opacity-10 bg-success text-success d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      </div>
+      <div>
+        {% if active_internship %}
+          <h3 class="mb-0 fw-bold text-success">Active</h3>
+          <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Internship Status</p>
+        {% else %}
+          <h3 class="mb-0 fw-bold text-secondary">None</h3>
+          <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Active Internship</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-3 d-flex flex-row align-items-center gap-3 h-100 shadow-sm border-0">
+      <div class="rounded-3 p-3 bg-opacity-10 bg-info text-info d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div>
+        <h3 class="mb-0 fw-bold">Active Window</h3>
+        <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">{{ window|default:"Closed" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- My Applications -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+    <h5 class="mb-0 fw-bold">My Applications</h5>
+    <a href="{% url 'candidates:my_applications' %}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Requisition ID</th>
+          <th>Domain</th>
+          <th>Location Model</th>
+          <th>Internship Model</th>
+          <th>Submitted Date</th>
+          <th>Current Stage</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td>
+              <span class="fw-semibold text-primary">{{ app.requisition_id }}</span>
+            </td>
+            <td>
+              {{ app.get_internship_type_display }}
+            </td>
+            <td>
+              <span class="badge bg-light text-dark">{{ app.get_location_type_display }}</span>
+            </td>
+            <td>
+              {% if app.internship_model == 'PAID' %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Paid</span>
+              {% else %}
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">Unpaid</span>
+              {% endif %}
+            </td>
+            <td>
+              {{ app.submitted_at|date:"d M Y"|default:"Not Submitted" }}
+            </td>
+            <td>
+              <span class="badge bg-{{ app.get_status_badge_class }}">{{ app.get_status_display }}</span>
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'candidates:application_detail' app.pk %}" class="btn btn-xs btn-outline-secondary">
+                  Track
+                </a>
+                
+                {% if app.status == 'DRAFT' %}
+                  <a href="{% url 'candidates:caf_step1' app.pk %}" class="btn btn-xs btn-primary">
+                    Resume
+                  </a>
+                {% endif %}
+
+                {% if app.status == 'OFFER_RELEASED' %}
+                  <a href="{% url 'offers:view_offer' app.pk %}" class="btn btn-xs btn-success">
+                    Review Offer
+                  </a>
+                {% endif %}
+
+                {% if app.status == 'OFFER_ACCEPTED' %}
+                  <a href="{% url 'onboarding:upload_docs' app.pk %}" class="btn btn-xs btn-warning">
+                    Onboarding Docs
+                  </a>
+                {% endif %}
+
+                {% if app.status == 'ACTIVE' %}
+                  <a href="{% url 'feedback:exit_management' app.pk %}" class="btn btn-xs btn-danger">
+                    Exit Process
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <div class="text-muted mb-3">You have not submitted any applications yet.</div>
+              {% if window_open or not window %}
+                <a href="{% url 'candidates:caf_create' %}" class="btn btn-primary btn-sm">Start Your Application</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

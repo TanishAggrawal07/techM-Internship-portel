@@ -1,0 +1,86 @@
+{% extends "base_portal.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload Onboarding Documents — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Upload Onboarding Files{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>Onboarding Document Verification</h5>
+        <p class="text-muted small mb-0">Please upload your final academic certificates and NOC for verification.</p>
+      </div>
+      <div class="card-body p-4">
+        
+        <div class="bg-light p-3 rounded-3 mb-4 small">
+          <div>Joining Location: <strong>{{ app.preferred_location }}</strong></div>
+          <div>Estimated Start Date: <strong>{{ app.offers.first.joining_date|date:"d M Y" }}</strong></div>
+        </div>
+
+        <!-- Document upload form -->
+        <form method="post" enctype="multipart/form-data" class="p-3 border rounded-3 bg-light mb-4">
+          {% csrf_token %}
+          <input type="hidden" name="upload_doc" value="1">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              {{ doc_form.doc_type|as_crispy_field }}
+            </div>
+            <div class="col-md-5">
+              {{ doc_form.file|as_crispy_field }}
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-dark w-100 mb-1">Upload</button>
+            </div>
+          </div>
+        </form>
+
+        <h6 class="fw-bold mb-3">Your Attached Documents</h6>
+        <div class="table-responsive mb-4">
+          <table class="table table-sm align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Document Type</th>
+                <th>File</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for doc in documents %}
+                <tr>
+                  <td><span class="fw-semibold">{{ doc.get_doc_type_display }}</span></td>
+                  <td><a href="{{ doc.file.url }}" target="_blank">{{ doc.original_filename }}</a></td>
+                  <td>
+                    {% if doc.is_verified %}
+                      <span class="badge bg-success">Verified</span>
+                    {% else %}
+                      <span class="badge bg-warning text-dark">Awaiting HRAS Audit</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="3" class="text-center py-3 text-muted">No documents uploaded. Please attach Marksheets, Degree certificate, and NOC.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <form method="post" id="onboarding-confirm-form">
+          {% csrf_token %}
+          <input type="hidden" name="confirm" value="1">
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'dashboard:candidate' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+            <button type="submit" class="btn btn-primary px-4">Submit &amp; Complete Document Upload</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

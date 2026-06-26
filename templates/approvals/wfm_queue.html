@@ -1,0 +1,84 @@
+{% extends "base_portal.html" %}
+
+{% block title %}WFM Review Queue — TechM Internship Portal{% endblock %}
+{% block topbar_title %}WFM Operations{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1>WFM Review Queue</h1>
+  <p class="text-muted">Review incoming internship applications, assess capacity, and route to approval workflow.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 border-bottom border-light">
+    <h5 class="mb-0 fw-bold">Applications Pending Review</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Requisition ID</th>
+          <th>Candidate</th>
+          <th>Domain</th>
+          <th>Geography (Country)</th>
+          <th>Duration (Weeks)</th>
+          <th>Model</th>
+          <th>Submitted Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in page_obj %}
+          <tr>
+            <td>
+              <span class="fw-semibold text-primary">{{ app.requisition_id }}</span>
+            </td>
+            <td>
+              <div>{{ app.full_name }}</div>
+              <span class="text-muted small" style="font-size:11px;">{{ app.email }}</span>
+            </td>
+            <td>{{ app.get_internship_type_display }}</td>
+            <td>{{ app.get_location_type_display }} ({{ app.country.name }})</td>
+            <td>{{ app.internship_duration_weeks }} wks</td>
+            <td>
+              {% if app.internship_model == 'PAID' %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Paid</span>
+              {% else %}
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">Unpaid</span>
+              {% endif %}
+            </td>
+            <td>{{ app.submitted_at|date:"d M Y H:i" }}</td>
+            <td class="text-end">
+              <a href="{% url 'approvals:wfm_review' app.pk %}" class="btn btn-sm btn-primary">
+                Review &amp; Assess
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              No applications are currently in your review queue.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white border-0 py-3">
+      <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center mb-0 small">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

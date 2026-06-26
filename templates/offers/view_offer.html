@@ -1,0 +1,125 @@
+{% extends "base_portal.html" %}
+
+{% block title %}View Offer Letter — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Offer Document{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    
+    <!-- Action Banner for Candidate -->
+    {% if app.candidate == request.user and offer.status == 'RELEASED' %}
+      <div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10">
+        <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+          <div>
+            <h6 class="fw-bold text-primary mb-1"><i class="bi bi-clock-history me-1"></i> Offer Awaiting Response</h6>
+            <p class="mb-0 text-muted small">Please review the terms below and submit your decision by clicking accept/decline.</p>
+          </div>
+          <a href="{% url 'offers:accept_offer' offer.pk %}" class="btn btn-success px-4">Respond to Offer</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Formal Letter Sheet -->
+    <div class="card border-0 shadow-sm mb-4 bg-white" style="border-radius: var(--radius-md); box-shadow: var(--shadow-lg);">
+      <div class="card-body p-5">
+        
+        <!-- Corporate Header -->
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4" style="border-color: var(--steel-grey) !important;">
+          <div>
+            <div style="font-size: 22px; font-weight: 700; color: var(--mahindra-red);">TECH MAHINDRA</div>
+            <div class="small text-muted text-uppercase tracking-wider fw-bold">Internship Offer Letter</div>
+          </div>
+          <div class="text-end">
+            <div class="small fw-semibold text-dark">Ref: {{ app.requisition_id }}</div>
+            <div class="small text-muted">Date: {{ offer.offer_date|date:"d M Y" }}</div>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div class="mb-4 small">
+          <strong>To,</strong><br>
+          <strong>{{ app.title }} {{ app.full_name }}</strong><br>
+          {{ app.address }},<br>
+          {{ app.city }}, {{ app.state }} — {{ app.pin_code }}<br>
+          Email: {{ app.email }}
+        </div>
+
+        <!-- Subject -->
+        <div class="mb-4 fw-bold text-center text-uppercase text-decoration-underline" style="color: var(--navy);">
+          Subject: Offer of Internship Placement
+        </div>
+
+        <!-- Salutation -->
+        <p class="small">Dear {{ app.first_name }},</p>
+
+        <!-- Body -->
+        <div class="small text-dark lh-lg mb-4">
+          <p>We are pleased to offer you an internship opportunity with <strong>Tech Mahindra Limited</strong> as a <strong>{{ app.get_internship_type_display }} Intern</strong>. We were highly impressed by your academic record and assessment performance during our selection process.</p>
+          
+          <p>Your placement is structured under the following parameters:</p>
+          
+          <table class="table table-bordered table-sm my-3 align-middle bg-light" style="max-width: 600px;">
+            <tbody>
+              <tr>
+                <th class="w-50 bg-light py-2 px-3">Joining Date</th>
+                <td class="py-2 px-3 fw-bold">{{ offer.joining_date|date:"d M Y" }}</td>
+              </tr>
+              <tr>
+                <th class="bg-light py-2 px-3">Duration (Weeks)</th>
+                <td class="py-2 px-3">{{ app.internship_duration_weeks }} Weeks (Estimated end date: {{ offer.end_date|date:"d M Y" }})</td>
+              </tr>
+              <tr>
+                <th class="bg-light py-2 px-3">Reporting Location</th>
+                <td class="py-2 px-3">{{ offer.reporting_location }}</td>
+              </tr>
+              <tr>
+                <th class="bg-light py-2 px-3">Compensation Model</th>
+                <td class="py-2 px-3 font-semibold">
+                  {% if app.is_paid_internship %}
+                    {{ offer.stipend_currency }} {{ offer.stipend_amount }} Per Month
+                  {% else %}
+                    Unpaid Internship Placement
+                  {% endif %}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h6 class="fw-bold mt-4" style="color: var(--navy);">Placement Terms &amp; Conditions:</h6>
+          <p>{{ offer.terms_and_conditions }}</p>
+
+          <p class="mt-4">Please note that you will be bound by Tech Mahindra's data privacy, information security, and code of conduct guidelines throughout your placement. Any proprietary software, information, or intellectual property developed during this period shall remain the exclusive property of Tech Mahindra.</p>
+
+          <p>We look forward to welcoming you to the Tech Mahindra family and wish you a highly enriching learning experience.</p>
+        </div>
+
+        <!-- Signatures -->
+        <div class="row pt-4 mt-4 border-top" style="border-color: var(--steel-grey) !important;">
+          <div class="col-6 small">
+            <div>Sincerely,</div>
+            <div class="fw-bold mt-4">Campus Relations Team</div>
+            <div class="text-muted">Tech Mahindra Limited</div>
+          </div>
+          <div class="col-6 text-end small">
+            <div>Approved by:</div>
+            <div class="fw-bold mt-4">{{ offer.generated_by.get_full_name|default:"System Administrator" }}</div>
+            <div class="text-muted">Offer Desk Operations</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Back to queue or dashboard button -->
+    <div class="text-center mb-5">
+      {% if request.user.role == 'CANDIDATE' %}
+        <a href="{% url 'dashboard:candidate' %}" class="btn btn-secondary px-4">Back to Dashboard</a>
+      {% else %}
+        <a href="{% url 'offers:queue' %}" class="btn btn-secondary px-4">Back to Offer Queue</a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

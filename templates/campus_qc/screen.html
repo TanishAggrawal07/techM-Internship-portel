@@ -1,0 +1,156 @@
+{% extends "base_portal.html" %}
+
+{% block title %}QC Screening — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Campus QC Screening{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Left Column — Candidate Profile & Documents -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Candidate Compliance Profile</h5>
+      </div>
+      <div class="card-body">
+        <h3 class="text-primary fw-bold mb-3">{{ app.requisition_id }}</h3>
+        
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <span class="text-muted small">Candidate Name:</span>
+            <div class="fw-bold">{{ app.full_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Category &amp; Mode:</span>
+            <div class="fw-bold text-primary">{{ app.get_internship_type_display }} ({{ app.get_location_type_display }})</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Geography (Country):</span>
+            <div>{{ app.country.name }} (Region: {{ app.region }})</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Academic Placement Status:</span>
+            <div>{{ app.get_current_academic_status_display }} — Year of Passing: {{ app.academic_year_of_passing }}</div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Country-Specific Compliance Rules</h6>
+        <div class="p-3 border rounded-3 bg-light mb-4 small">
+          <div class="mb-1"><strong>Permitted Models:</strong> 
+            {% if app.country.paid_allowed and app.country.unpaid_allowed %}Paid or Unpaid{% elif app.country.paid_allowed %}Paid Only{% else %}Unpaid Only{% endif %}
+          </div>
+          <div class="mb-1"><strong>NOC Mandated:</strong> {% if app.country.requires_noc %}Yes{% else %}No{% endif %}</div>
+          <div class="mb-1"><strong>Visa Check Required:</strong> {% if app.country.requires_visa %}Yes{% else %}No{% endif %}</div>
+          <p class="text-muted mb-0 mt-2"><strong>Notes:</strong> {{ app.country.compliance_notes }}</p>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Uploaded Supporting Documents</h6>
+        <ul class="list-group small">
+          {% for doc in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-paperclip me-2 text-muted"></i>
+                <strong>{{ doc.get_doc_type_display }}:</strong> 
+                <a href="{{ doc.file.url }}" target="_blank">{{ doc.original_filename }}</a>
+              </div>
+              <span class="badge bg-secondary">{{ doc.uploaded_at|date:"d M Y" }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-danger py-3">No documents uploaded!</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column — Verification Checkboxes and Result -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Campus QC Checklist</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" id="campus-qc-screen-form">
+          {% csrf_token %}
+          
+          <div class="mb-4">
+            <h6 class="fw-bold text-secondary mb-3 small text-uppercase">Academic &amp; Document Checks</h6>
+            
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="resume_verified" id="id_resume_verified" {% if record.resume_verified %}checked{% endif %}>
+              <label class="form-check-label small" for="id_resume_verified">Candidate Resume verified against profile details</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="aadhaar_verified" id="id_aadhaar_verified" {% if record.aadhaar_verified %}checked{% endif %}>
+              <label class="form-check-label small" for="id_aadhaar_verified">Aadhaar Card / Government Identity verified</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="educational_docs_verified" id="id_educational_docs_verified" {% if record.educational_docs_verified %}checked{% endif %}>
+              <label class="form-check-label small" for="id_educational_docs_verified">Educational certificates (10th/12th/Grad) verified</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="noc_verified" id="id_noc_verified" {% if record.noc_verified %}checked{% endif %}>
+              <label class="form-check-label small" for="id_noc_verified">No Objection Certificate (NOC) from College validated</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="visa_citizenship_verified" id="id_visa_citizenship_verified" {% if record.visa_citizenship_verified %}checked{% endif %}>
+              <label class="form-check-label small" for="id_visa_citizenship_verified">Visa details / Citizenship validated (if onshore)</label>
+            </div>
+
+            <hr class="my-3">
+
+            <h6 class="fw-bold text-secondary mb-3 small text-uppercase">Policy &amp; Duration Checks</h6>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="eligibility_validated" id="id_eligibility_validated" {% if record.eligibility_validated %}checked{% endif %}>
+              <label class="form-check-label small" for="id_eligibility_validated">Educational Eligibility rules validated</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="duration_validated" id="id_duration_validated" {% if record.duration_validated %}checked{% endif %}>
+              <label class="form-check-label small" for="id_duration_validated">Internship duration matches country limits</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="compensation_validated" id="id_compensation_validated" {% if record.compensation_validated %}checked{% endif %}>
+              <label class="form-check-label small" for="id_compensation_validated">Stipend / Compensation plan validated</label>
+            </div>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" name="policy_compliant" id="id_policy_compliant" {% if record.policy_compliant %}checked{% endif %}>
+              <label class="form-check-label small" for="id_policy_compliant">Tech Mahindra Internship Policy compliance confirmed</label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_remarks" class="form-label fw-semibold">Verification Audit Comments</label>
+            <textarea class="form-control" name="remarks" id="id_remarks" rows="3" placeholder="Add audit trail notes for verification..." required>{{ record.remarks }}</textarea>
+          </div>
+
+          <hr class="my-4">
+
+          <h5 class="mb-3 fw-bold text-primary">QC Evaluation Result</h5>
+          
+          <div class="mb-4">
+            <label for="id_result" class="form-label fw-semibold">Outcome</label>
+            <select class="form-select" name="result" id="id_result" required>
+              <option value="">-- Select Result --</option>
+              <option value="CLEARED" {% if record.result == 'CLEARED' %}selected{% endif %}>Clear QC (Route to Offer Desk)</option>
+              <option value="NOT_CLEARED" {% if record.result == 'NOT_CLEARED' %}selected{% endif %}>Fail QC (Reject Candidate)</option>
+            </select>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Submit QC Record</button>
+            <a href="{% url 'campus_qc:queue' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

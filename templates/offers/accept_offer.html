@@ -1,0 +1,58 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Respond to Offer — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Offer Response{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-patch-question text-primary me-2"></i>Respond to Internship Offer</h5>
+        <p class="text-muted small mb-0">Record your acceptance or decline decision for <strong>{{ app.requisition_id }}</strong></p>
+      </div>
+      <div class="card-body p-4">
+        
+        <div class="bg-light p-3 rounded-3 mb-4 small">
+          <div>Joining Date: <strong>{{ offer.joining_date|date:"d M Y" }}</strong></div>
+          <div>Location: {{ offer.reporting_location }}</div>
+          <div>Model: <strong class="text-uppercase">{{ app.internship_model }}</strong></div>
+        </div>
+
+        <form method="post" id="offer-response-form">
+          {% csrf_token %}
+          
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">Your Decision</label>
+            <div class="d-flex gap-3">
+              <div class="form-check flex-fill p-3 border rounded-3 text-center">
+                <input class="form-check-input ms-0 mb-2 d-block mx-auto" type="radio" name="action" id="response_accept" value="accept" required>
+                <label class="form-check-label fw-bold text-success" for="response_accept">
+                  <i class="bi bi-hand-thumbs-up-fill d-block fs-3 mb-1"></i> Accept Offer
+                </label>
+              </div>
+              <div class="form-check flex-fill p-3 border rounded-3 text-center">
+                <input class="form-check-input ms-0 mb-2 d-block mx-auto" type="radio" name="action" id="response_decline" value="decline" required>
+                <label class="form-check-label fw-bold text-danger" for="response_decline">
+                  <i class="bi bi-hand-thumbs-down-fill d-block fs-3 mb-1"></i> Decline Offer
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_remarks" class="form-label fw-semibold">Acceptance / Decline Comments</label>
+            <textarea class="form-control" name="remarks" id="id_remarks" rows="3" placeholder="Add optional remarks or reasons for decline..." required></textarea>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'offers:view_offer' offer.pk %}" class="btn btn-outline-secondary">Review Letter again</a>
+            <button type="submit" class="btn btn-primary px-4">Submit Decision</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base_portal.html" %}
+
+{% block title %}My Applications — TechM Internship Portal{% endblock %}
+{% block topbar_title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1>My Applications</h1>
+    <p class="text-muted">History of all your internship applications</p>
+  </div>
+  <a href="{% url 'candidates:caf_create' %}" class="btn btn-primary">Start New CAF</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Requisition ID</th>
+          <th>Domain</th>
+          <th>Location Mode</th>
+          <th>Internship Model</th>
+          <th>Submitted Date</th>
+          <th>Current Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td>
+              <span class="fw-semibold text-primary">{{ app.requisition_id }}</span>
+            </td>
+            <td>
+              {{ app.get_internship_type_display }}
+            </td>
+            <td>
+              <span class="badge bg-light text-dark text-uppercase">{{ app.get_location_type_display }}</span>
+            </td>
+            <td>
+              {% if app.internship_model == 'PAID' %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Paid</span>
+              {% else %}
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">Unpaid</span>
+              {% endif %}
+            </td>
+            <td>
+              {{ app.submitted_at|date:"d M Y"|default:"Not Submitted" }}
+            </td>
+            <td>
+              <span class="badge bg-{{ app.get_status_badge_class }}">{{ app.get_status_display }}</span>
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'candidates:application_detail' app.pk %}" class="btn btn-sm btn-outline-secondary">
+                  Track Application
+                </a>
+                
+                {% if app.status == 'DRAFT' %}
+                  <a href="{% url 'candidates:caf_step1' app.pk %}" class="btn btn-sm btn-primary">
+                    Resume Form
+                  </a>
+                {% endif %}
+
+                {% if app.status == 'OFFER_RELEASED' %}
+                  <a href="{% url 'offers:view_offer' app.pk %}" class="btn btn-sm btn-success">
+                    Review Offer
+                  </a>
+                {% endif %}
+
+                {% if app.status == 'OFFER_ACCEPTED' %}
+                  <a href="{% url 'onboarding:upload_docs' app.pk %}" class="btn btn-sm btn-warning">
+                    Onboarding Docs
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5">
+              <div class="text-muted mb-3">You have not submitted any applications.</div>
+              <a href="{% url 'candidates:caf_create' %}" class="btn btn-primary">Start New Application</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

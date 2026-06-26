@@ -1,0 +1,249 @@
+{% extends "base_portal.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Registration Details (CAF Step 2) — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Internship Application Process{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10 col-xl-8">
+
+    <!-- Stepper Header -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-around text-center position-relative">
+          <div class="position-absolute top-50 start-50 translate-middle w-75 bg-light" style="height: 2px; z-index: 1;"></div>
+          
+          <!-- Step 1 -->
+          <div class="d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle bg-primary bg-opacity-25 text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;font-weight:600;">1</div>
+            <div class="mt-2 small text-muted">Profile Building</div>
+          </div>
+          
+          <!-- Step 2 -->
+          <div class="d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:40px;height:40px;font-weight:600;">2</div>
+            <div class="mt-2 small fw-bold">Registration Form</div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle bg-light text-muted border border-secondary border-opacity-25 d-flex align-items-center justify-content-center" style="width:40px;height:40px;font-weight:600;">3</div>
+            <div class="mt-2 small text-muted">Review &amp; Submit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Compliance Dynamic Banner -->
+    <div class="card border-0 shadow-sm mb-4 bg-light d-none" id="compliance-banner">
+      <div class="card-body p-3 d-flex align-items-start gap-3">
+        <div class="text-primary mt-1">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <h6 class="fw-bold mb-1" id="compliance-title">Country Specific Rules</h6>
+          <p class="mb-0 small text-muted" id="compliance-text">Compliance details...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-geo-alt text-primary me-2"></i>Preferences &amp; Compliance Validation</h5>
+        <p class="text-muted small mb-0">Select region and validation details for routing</p>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" id="caf-step2-form">
+          {% csrf_token %}
+          
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Internship Geography &amp; Model</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ form.region|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.country|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.preferred_location|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.internship_duration_weeks|as_crispy_field }}
+              <div class="form-text text-muted" id="duration-help">
+                Onshore (India): 8–26 weeks (2–6 months).<br>
+                Offshore (International): 4–26 weeks (1–6 months).
+              </div>
+            </div>
+            <div class="col-md-6">
+              {{ form.internship_model|as_crispy_field }}
+            </div>
+            <div class="col-md-6" id="visa-field-wrapper">
+              {{ form.visa_status|as_crispy_field }}
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Employee Referral details (Optional)</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ form.relative_name|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.relative_emp_id|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.relative_designation|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+              {{ form.relative_location|as_crispy_field }}
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mt-4 border-top pt-3">
+            <a href="{% url 'candidates:caf_step1' app.pk %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i> Previous Step
+            </a>
+            <div class="d-flex gap-2">
+              <button type="submit" name="save_draft" value="1" class="btn btn-secondary">
+                Save Draft
+              </button>
+              <button type="submit" class="btn btn-primary px-4">
+                Next Step <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- Documents Section -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>Mandatory Documents Upload</h5>
+        <p class="text-muted small mb-0">Upload mandatory files: Resume, Aadhaar, visa details and College NOC</p>
+      </div>
+      <div class="card-body p-4">
+        
+        <!-- Document Upload form -->
+        <form method="post" enctype="multipart/form-data" class="row g-3 align-items-end mb-4 p-3 border rounded-3 bg-light">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload_doc">
+          <div class="col-md-5">
+            {{ doc_form.doc_type|as_crispy_field }}
+          </div>
+          <div class="col-md-5">
+            {{ doc_form.file|as_crispy_field }}
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-dark w-100 mb-1">
+              Upload
+            </button>
+          </div>
+        </form>
+
+        <!-- Document List -->
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Document Type</th>
+                <th>File Name</th>
+                <th>Uploaded At</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for doc in documents %}
+                <tr>
+                  <td><span class="fw-semibold">{{ doc.get_doc_type_display }}</span></td>
+                  <td><a href="{{ doc.file.url }}" target="_blank" class="text-decoration-none text-primary">{{ doc.original_filename }}</a></td>
+                  <td>{{ doc.uploaded_at|date:"d M H:i" }}</td>
+                  <td>
+                    {% if doc.is_verified %}
+                      <span class="badge bg-success">Verified</span>
+                    {% else %}
+                      <span class="badge bg-warning text-dark">Pending verification</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="text-center py-3 text-muted">No documents uploaded yet. Pls upload Resume, Aadhaar and NOC.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Country change logic
+  const countrySelect = document.getElementById('id_country');
+  const modelSelect = document.getElementById('id_internship_model');
+  const banner = document.getElementById('compliance-banner');
+  const bannerTitle = document.getElementById('compliance-title');
+  const bannerText = document.getElementById('compliance-text');
+  const visaWrapper = document.getElementById('visa-field-wrapper');
+
+  const countries = {{ countries_json|safe }};
+
+  const checkCompliance = () => {
+    const selectedId = countrySelect.value;
+    if (!selectedId) {
+      banner.classList.add('d-none');
+      return;
+    }
+
+    const countryObj = countries.find(c => c.id == selectedId);
+    if (countryObj) {
+      banner.classList.remove('d-none');
+      bannerTitle.textContent = `${countryObj.name} Compliance Profile`;
+      
+      let text = "";
+      if (countryObj.paid_allowed && countryObj.unpaid_allowed) {
+        text += "Both Paid and Unpaid internships are permitted. ";
+      } else if (countryObj.paid_allowed) {
+        text += "PAID ONLY: Local regulations mandate compensation. ";
+      } else if (countryObj.unpaid_allowed) {
+        text += "UNPAID ONLY: Paid model is disallowed by default. ";
+      }
+
+      bannerText.textContent = text;
+
+      // Adjust model choices
+      for (let i = 0; i < modelSelect.options.length; i++) {
+        const opt = modelSelect.options[i];
+        if (!opt.value) continue;
+        if (opt.value === 'PAID') {
+          opt.disabled = !countryObj.paid_allowed;
+        } else if (opt.value === 'UNPAID') {
+          opt.disabled = !countryObj.unpaid_allowed;
+        }
+      }
+    }
+  };
+
+  if (countrySelect && modelSelect) {
+    countrySelect.addEventListener('change', checkCompliance);
+    checkCompliance();
+  }
+
+  // Hide/Show visa status based on Location Mode
+  const locationType = "{{ app.location_type }}";
+  const toggleVisa = () => {
+    if (locationType === 'OFFSHORE') {
+      visaWrapper.classList.add('d-none');
+    } else {
+      visaWrapper.classList.remove('d-none');
+    }
+  };
+  toggleVisa();
+</script>
+{% endblock %}

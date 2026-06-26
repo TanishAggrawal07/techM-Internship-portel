@@ -1,0 +1,266 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Staff Dashboard — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1>Welcome, {{ request.user.get_full_name }}!</h1>
+  <p class="text-muted">Role: <span class="badge bg-primary px-3 py-2" style="font-size:12px;">{{ role_display }}</span></p>
+</div>
+
+<!-- Quick Overview Stats -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="card p-3 shadow-sm border-0 d-flex flex-row align-items-center gap-3">
+      <div class="rounded-3 p-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      </div>
+      <div>
+        <h3 class="mb-0 fw-bold">{{ total_active }}</h3>
+        <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Active Interns</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card p-3 shadow-sm border-0 d-flex flex-row align-items-center gap-3">
+      <div class="rounded-3 p-3 bg-warning bg-opacity-10 text-warning d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      </div>
+      <div>
+        <h3 class="mb-0 fw-bold">{{ total_submitted_window }}</h3>
+        <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Pipeline Reviews</p>
+      </div>
+    </div>
+  </div>
+
+  {% if role == 'WFM_SPOC' %}
+    <div class="col-md-3">
+      <div class="card p-3 shadow-sm border-0 d-flex flex-row align-items-center gap-3">
+        <div class="rounded-3 p-3 bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 class="mb-0 fw-bold text-info">{{ pending_review }}</h3>
+          <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">My Queue Pending</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card p-3 shadow-sm border-0 d-flex flex-row align-items-center gap-3">
+        <div class="rounded-3 p-3 bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <h3 class="mb-0 fw-bold text-success">{{ approved_this_month }}</h3>
+          <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Approved This Month</p>
+        </div>
+      </div>
+    </div>
+  {% elif role == 'WFM_SL_HEAD' or role == 'CAMPUS_HEAD' or role == 'COO' or role == 'CPO' %}
+    <div class="col-md-3">
+      <div class="card p-3 shadow-sm border-0 d-flex flex-row align-items-center gap-3">
+        <div class="rounded-3 p-3 bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width:56px;height:56px;">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 class="mb-0 fw-bold text-info">{{ pending_approvals }}</h3>
+          <p class="text-muted mb-0 small text-uppercase fw-semibold tracking-wider">Pending Approvals</p>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-md-6">
+      <!-- General greeting stats placeholder -->
+      <div class="card p-3 shadow-sm border-0 d-flex align-items-center justify-content-center text-center h-100" style="background-color: var(--navy); color: #fff;">
+        <h5 class="mb-0">Tech Mahindra Internship Portal Operations Console</h5>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Role Specific Queue & Main Workspace -->
+<div class="row g-4">
+  <!-- Main actions column -->
+  <div class="col-lg-8">
+    
+    {% if role == 'WFM_SPOC' %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+          <h5 class="mb-0 fw-bold">Recent Applications Assigned to Me</h5>
+          <a href="{% url 'approvals:wfm_queue' %}" class="btn btn-sm btn-primary">Go to Queue</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Requisition ID</th>
+                <th>Candidate</th>
+                <th>Domain</th>
+                <th>Model</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in recent_apps %}
+                <tr>
+                  <td><span class="fw-semibold">{{ app.requisition_id }}</span></td>
+                  <td>{{ app.full_name }}</td>
+                  <td>{{ app.get_internship_type_display }}</td>
+                  <td>
+                    {% if app.internship_model == 'PAID' %}
+                      <span class="badge bg-success bg-opacity-10 text-success">Paid</span>
+                    {% else %}
+                      <span class="badge bg-secondary bg-opacity-10 text-secondary">Unpaid</span>
+                    {% endif %}
+                  </td>
+                  <td><span class="badge bg-{{ app.get_status_badge_class }}">{{ app.get_status_display }}</span></td>
+                  <td class="text-end">
+                    <a href="{% url 'approvals:wfm_review' app.pk %}" class="btn btn-xs btn-outline-primary">Review</a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">No applications assigned yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {% elif role == 'WFM_SL_HEAD' or role == 'CAMPUS_HEAD' or role == 'COO' or role == 'CPO' %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+          <h5 class="mb-0 fw-bold">Recent Approval Actions</h5>
+          <a href="{% url 'approvals:approval_queue' %}" class="btn btn-sm btn-primary">Go to Approvals</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Application</th>
+                <th>Level</th>
+                <th>Decision</th>
+                <th>Remarks</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in recent_approvals %}
+                <tr>
+                  <td><span class="fw-semibold">{{ rec.application.requisition_id }}</span> ({{ rec.application.full_name }})</td>
+                  <td>{{ rec.get_level_display }}</td>
+                  <td>
+                    {% if rec.decision == 'APPROVED' %}
+                      <span class="badge bg-success">Approved</span>
+                    {% elif rec.decision == 'REJECTED' %}
+                      <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td><span class="small text-muted">{{ rec.remarks|truncatechars:50 }}</span></td>
+                  <td>{{ rec.decided_at|date:"d M Y H:i"|default:"-" }}</td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center py-4 text-muted">No approval logs recorded.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- General Quick Navigation Panel -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Operations Hub</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% if request.user.role == 'WFM_SPOC' %}
+            <div class="col-md-6">
+              <a href="{% url 'approvals:wfm_queue' %}" class="d-block p-3 border rounded-3 text-decoration-none hover-shadow">
+                <h6 class="fw-bold mb-1"><i class="bi bi-journal-check me-2 text-primary"></i> WFM Review Queue</h6>
+                <p class="text-muted small mb-0">Assess domain, demand fitment, and resume check.</p>
+              </a>
+            </div>
+            <div class="col-md-6">
+              <a href="{% url 'interviews:queue' %}" class="d-block p-3 border rounded-3 text-decoration-none hover-shadow">
+                <h6 class="fw-bold mb-1"><i class="bi bi-people me-2 text-success"></i> Interview &amp; Evaluation</h6>
+                <p class="text-muted small mb-0">Record feedback for SME panel rounds.</p>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if request.user.role == 'CAMPUS_TEAM' or request.user.role == 'CAMPUS_HEAD' %}
+            <div class="col-md-6">
+              <a href="{% url 'campus_qc:queue' %}" class="d-block p-3 border rounded-3 text-decoration-none hover-shadow">
+                <h6 class="fw-bold mb-1"><i class="bi bi-shield-check me-2 text-danger"></i> Campus QC Verification</h6>
+                <p class="text-muted small mb-0">Audit resumes, Aadhaar, educational transcripts, and college NOCs.</p>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if request.user.role == 'OFFER_DESK' %}
+            <div class="col-md-6">
+              <a href="{% url 'offers:queue' %}" class="d-block p-3 border rounded-3 text-decoration-none hover-shadow">
+                <h6 class="fw-bold mb-1"><i class="bi bi-envelope-paper me-2 text-warning"></i> Offer Desk Management</h6>
+                <p class="text-muted small mb-0">Generate, release, and track internship offer letters.</p>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if request.user.role in 'HRAS HUB_TIM RPA_TEAM' %}
+            <div class="col-md-6">
+              <a href="{% url 'onboarding:queue' %}" class="d-block p-3 border rounded-3 text-decoration-none hover-shadow">
+                <h6 class="fw-bold mb-1"><i class="bi bi-person-plus me-2 text-info"></i> Intern Onboarding Console</h6>
+                <p class="text-muted small mb-0">Trigger GID generation, assign managers/mentors, allocate assets.</p>
+              </a>
+            </div>
+          {% endif %}
+
+          {% if request.user.role == 'REPORTING_MANAGER' %}
+            <div class="col-md-6">
+              <a href="{% url 'feedback:queue' %}" class="d-block p-3 border rounded-3 text-decoration-none hover-shadow">
+                <h6 class="fw-bold mb-1"><i class="bi bi-award me-2 text-success"></i> RM Performance Evaluations</h6>
+                <p class="text-muted small mb-0">Complete 30-day reviews and exit forms for active interns.</p>
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sidebar Breakdown/Summary -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Intern Pipeline Status</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush mb-0">
+          {% for item in status_breakdown %}
+            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+              <div class="d-flex align-items-center gap-2">
+                <span class="status-indicator bg-{{ item.status|lower }}"></span>
+                <span class="small fw-semibold">{{ item.status }}</span>
+              </div>
+              <span class="badge bg-secondary rounded-pill">{{ item.count }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center py-3 text-muted">No applications in pipeline.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

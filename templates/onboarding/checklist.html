@@ -1,0 +1,256 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Audit Onboarding — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Onboarding Checklist Audit{% endblock %}
+
+{% block content %}
+<!-- System Logs Banner for Mock Integrations -->
+<div class="alert alert-dark p-3 mb-4 shadow-sm border-0 d-none" id="mock-log-banner" style="background-color: var(--anchor-grey-1); color: #fff; border-radius: var(--radius-md);">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <span class="small text-uppercase fw-bold text-success tracking-wide"><i class="bi bi-terminal-fill me-1"></i> Mock Integration Terminal</span>
+    <span class="badge bg-success">API Status: Connected</span>
+  </div>
+  <code class="small text-light" id="mock-log-code" style="font-family: monospace; display: block; white-space: pre-wrap;">Initializing simulation...</code>
+</div>
+
+<div class="row">
+  <!-- Checklist Form Column -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-card-checklist text-primary me-2"></i>Onboarding Audit Checklist</h5>
+        <p class="text-muted small mb-0">Record onboarding tasks for candidate: <strong>{{ app.full_name }}</strong></p>
+      </div>
+      <div class="card-body p-4">
+        
+        <form method="post" id="onboarding-checklist-form">
+          {% csrf_token %}
+          
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">HRAS Tasks</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="docs_verified" id="id_docs_verified" {% if record.docs_verified %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_docs_verified">Supporting documents verified by HRAS</label>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="gid_requested" id="id_gid_requested" {% if record.gid_requested %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_gid_requested">GID creation requested (RPA Queue)</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="gid_created" id="id_gid_created" {% if record.gid_created %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_gid_created">GID created in AD system</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label for="id_gid_value" class="form-label fw-semibold">Global ID Value (GID)</label>
+              <input type="text" class="form-control" name="gid_value" id="id_gid_value" value="{{ record.gid_value }}" placeholder="e.g. TM994821">
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Manager &amp; Mentor Allocation</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="manager_allocated" id="id_manager_allocated" {% if record.manager_allocated %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_manager_allocated">Reporting Manager assigned</label>
+              </div>
+              <select class="form-select form-select-sm" name="reporting_manager" id="id_reporting_manager">
+                <option value="">-- Select Manager --</option>
+                {% for mgr in managers %}
+                  <option value="{{ mgr.pk }}" {% if app.reporting_manager == mgr %}selected{% endif %}>{{ mgr.get_full_name }} ({{ mgr.username }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="mentor_allocated" id="id_mentor_allocated" {% if record.mentor_allocated %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_mentor_allocated">Mentor assigned</label>
+              </div>
+              <select class="form-select form-select-sm" name="mentor" id="id_mentor">
+                <option value="">-- Select Mentor --</option>
+                {% for mnt in mentors %}
+                  <option value="{{ mnt.pk }}" {% if app.mentor == mnt %}selected{% endif %}>{{ mnt.get_full_name }} ({{ mnt.username }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="project_assigned" id="id_project_assigned" {% if record.project_assigned %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_project_assigned">Delivery Project allocated</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="id_project_name" class="form-label fw-semibold">Project Name</label>
+              <input type="text" class="form-control" name="project_name" id="id_project_name" value="{{ record.project_name }}" placeholder="e.g. Cloud Migration Core Team">
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">HUB / TIM &amp; Asset Provisioning</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="asset_allocated" id="id_asset_allocated" {% if record.asset_allocated %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_asset_allocated">Physical Assets allocated (Laptop, ID)</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="access_provisioned" id="id_access_provisioned" {% if record.access_provisioned %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_access_provisioned">AD &amp; Email access provisioned</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label for="id_asset_details" class="form-label fw-semibold">Asset Details / Serial Codes</label>
+              <textarea class="form-control" name="asset_details" id="id_asset_details" rows="2" placeholder="e.g. HP EliteBook Serial: TechM-LP-884920, ID card AC-993">{{ record.asset_details }}</textarea>
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Induction &amp; Duration Checks</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="induction_completed" id="id_induction_completed" {% if record.induction_completed %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_induction_completed">HR Induction completed</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="duration_validated" id="id_duration_validated" {% if record.duration_validated %}checked{% endif %}>
+                <label class="form-check-label fw-bold" for="id_duration_validated">Onboarding duration compliance validated</label>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <label for="id_induction_date" class="form-label fw-semibold">Induction Date</label>
+              <input type="date" class="form-control" name="induction_date" id="id_induction_date" value="{{ record.induction_date|date:'Y-m-d' }}">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_remarks" class="form-label fw-semibold">Onboarding Audit remarks</label>
+            <textarea class="form-control" name="remarks" id="id_remarks" rows="2" placeholder="Add notes about GID provisioning or induction sessions...">{{ record.remarks }}</textarea>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'onboarding:queue' %}" class="btn btn-outline-secondary">Back to Queue</a>
+            <div class="d-flex gap-2">
+              <button type="submit" name="action" value="save" class="btn btn-secondary">Save Progress</button>
+              <button type="submit" name="action" value="complete" class="btn btn-success px-4" id="btn-complete-onboarding">Complete Onboarding</button>
+            </div>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Simulator Console -->
+  <div class="col-lg-4">
+    
+    <!-- Integration Simulator -->
+    <div class="card border-0 shadow-sm mb-4" style="background-color: var(--anchor-grey-2);">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-cpu text-primary me-2"></i>Mock Integration Console</h6>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted">Simulate external RPA and IT management systems instantly updating this database record:</p>
+        
+        <div class="d-grid gap-2 mb-3">
+          <button type="button" class="btn btn-sm btn-dark text-start" id="btn-sim-rpa">
+            <i class="bi bi-robot me-2 text-warning"></i> Simulate RPA GID Creation
+          </button>
+          <button type="button" class="btn btn-sm btn-dark text-start" id="btn-sim-assets">
+            <i class="bi bi-laptop me-2 text-info"></i> Simulate Asset Provisioning
+          </button>
+          <button type="button" class="btn btn-sm btn-dark text-start" id="btn-sim-induction">
+            <i class="bi bi-easel me-2 text-success"></i> Auto-check Mentor &amp; Induction
+          </button>
+        </div>
+        <div class="form-text small text-muted">Clicking these buttons runs mock API tasks and updates form inputs directly.</div>
+      </div>
+    </div>
+
+    <!-- Onboarding documents review -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Candidate Documents</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush small">
+          {% for doc in documents %}
+            <li class="list-group-item py-3 px-3">
+              <div class="fw-bold">{{ doc.get_doc_type_display }}</div>
+              <a href="{{ doc.file.url }}" target="_blank" class="small text-decoration-none text-break">{{ doc.original_filename }}</a>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-muted py-3">No files uploaded.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Simulation script
+  const banner = document.getElementById('mock-log-banner');
+  const codeConsole = document.getElementById('mock-log-code');
+
+  const addLog = (msg) => {
+    banner.classList.remove('d-none');
+    const timestamp = new Date().toISOString();
+    codeConsole.textContent += `\n[${timestamp}] ${msg}`;
+    // Scroll to bottom
+    banner.scrollTop = banner.scrollHeight;
+  };
+
+  // RPA GID
+  document.getElementById('btn-sim-rpa').addEventListener('click', () => {
+    addLog("Sending GID provisioning request to RPA Bot...");
+    setTimeout(() => {
+      const randomGid = "TM" + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('id_gid_requested').checked = true;
+      document.getElementById('id_gid_created').checked = true;
+      document.getElementById('id_gid_value').value = randomGid;
+      addLog(`RPA Bot Response received: SUCCESS - Allocated Active Directory GID: ${randomGid}`);
+    }, 800);
+  });
+
+  // IT Assets
+  document.getElementById('btn-sim-assets').addEventListener('click', () => {
+    addLog("Interrogating IT Asset Management System...");
+    setTimeout(() => {
+      const serialNum = "TechM-LP-" + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('id_asset_allocated').checked = true;
+      document.getElementById('id_access_provisioned').checked = true;
+      document.getElementById('id_asset_details').value = `HP EliteBook 840 G8 | Serial: ${serialNum} | Access Badge: AC-6649`;
+      addLog(`IT Asset Allocation Response: SUCCESS - Allocated physical hardware and badge.`);
+    }, 800);
+  });
+
+  // Induction and mentoring
+  document.getElementById('btn-sim-induction').addEventListener('click', () => {
+    addLog("Simulating mentor assignment and induction records verification...");
+    setTimeout(() => {
+      document.getElementById('id_manager_allocated').checked = true;
+      document.getElementById('id_mentor_allocated').checked = true;
+      document.getElementById('id_project_assigned').checked = true;
+      document.getElementById('id_induction_completed').checked = true;
+      document.getElementById('id_duration_validated').checked = true;
+      document.getElementById('id_docs_verified').checked = true;
+      document.getElementById('id_project_name').value = "TechM Innovation Sandbox Team";
+      
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('id_induction_date').value = today;
+      addLog("All training, induction sessions, and manager allocations checked.");
+    }, 600);
+  });
+</script>
+{% endblock %}

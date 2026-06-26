@@ -1,0 +1,128 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Record Evaluation — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}SME Interview Evaluation{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Profile & Resume Details -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Candidate Requisition Profile</h5>
+      </div>
+      <div class="card-body">
+        <h3 class="text-primary fw-bold mb-3">{{ app.requisition_id }}</h3>
+        <ul class="list-group list-group-flush mb-4 small">
+          <li class="list-group-item px-0 py-2">Candidate: <strong>{{ app.full_name }}</strong></li>
+          <li class="list-group-item px-0 py-2">Category: {{ app.get_internship_type_display }}</li>
+          <li class="list-group-item px-0 py-2">College: {{ app.college_name }}</li>
+          <li class="list-group-item px-0 py-2">Model: {{ app.get_internship_model_display }}</li>
+          <li class="list-group-item px-0 py-2">Location: {{ app.preferred_location }}</li>
+        </ul>
+
+        <h6 class="fw-bold text-secondary mb-3">Interview Connection</h6>
+        <div class="p-3 border rounded-3 bg-light small mb-4">
+          <div>Scheduled Date: <strong>{{ interview.scheduled_date|date:"d M Y, H:i" }}</strong></div>
+          {% if interview.meeting_link %}
+            <div class="mt-1">Link: <a href="{{ interview.meeting_link }}" target="_blank" class="text-break">{{ interview.meeting_link }}</a></div>
+          {% endif %}
+          {% if interview.meeting_location %}
+            <div class="mt-1">Location: {{ interview.meeting_location }}</div>
+          {% endif %}
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Candidate Resume</h6>
+        <ul class="list-group small">
+          {% for doc in app.documents.all %}
+            {% if doc.doc_type == 'RESUME' %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{{ doc.file.url }}" target="_blank" class="fw-semibold text-primary"><i class="bi bi-file-pdf me-2"></i>Download Resume</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Board Form -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-award text-primary me-2"></i>SME Assessment Scorecard</h5>
+        <p class="text-muted small mb-0">Record values between <strong>0 and 10</strong> for each competence metric.</p>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" id="evaluation-record-form">
+          {% csrf_token %}
+          
+          <div class="row g-3 mb-4">
+            <!-- Technical -->
+            <div class="col-md-6">
+              <label for="id_technical_score" class="form-label fw-semibold">Technical Knowledge (0-10)</label>
+              <input type="number" class="form-control" name="technical_score" id="id_technical_score" 
+                     min="0" max="10" value="{{ interview.technical_score|default:'' }}" required>
+            </div>
+            <!-- Functional -->
+            <div class="col-md-6">
+              <label for="id_functional_score" class="form-label fw-semibold">Functional/Domain Knowledge (0-10)</label>
+              <input type="number" class="form-control" name="functional_score" id="id_functional_score" 
+                     min="0" max="10" value="{{ interview.functional_score|default:'' }}" required>
+            </div>
+            <!-- Problem Solving -->
+            <div class="col-md-6">
+              <label for="id_problem_solving_score" class="form-label fw-semibold">Problem Solving Ability (0-10)</label>
+              <input type="number" class="form-control" name="problem_solving_score" id="id_problem_solving_score" 
+                     min="0" max="10" value="{{ interview.problem_solving_score|default:'' }}" required>
+            </div>
+            <!-- Learning -->
+            <div class="col-md-6">
+              <label for="id_learning_score" class="form-label fw-semibold">Learning Capability (0-10)</label>
+              <input type="number" class="form-control" name="learning_score" id="id_learning_score" 
+                     min="0" max="10" value="{{ interview.learning_score|default:'' }}" required>
+            </div>
+            <!-- Communication -->
+            <div class="col-md-6">
+              <label for="id_communication_score" class="form-label fw-semibold">Communication Skills (0-10)</label>
+              <input type="number" class="form-control" name="communication_score" id="id_communication_score" 
+                     min="0" max="10" value="{{ interview.communication_score|default:'' }}" required>
+            </div>
+            <!-- Professionalism -->
+            <div class="col-md-6">
+              <label for="id_professionalism_score" class="form-label fw-semibold">Professional Readiness (0-10)</label>
+              <input type="number" class="form-control" name="professionalism_score" id="id_professionalism_score" 
+                     min="0" max="10" value="{{ interview.professionalism_score|default:'' }}" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_overall_feedback" class="form-label fw-semibold">Panel Interview Feedback Summary</label>
+            <textarea class="form-control" name="overall_feedback" id="id_overall_feedback" rows="4" 
+                      placeholder="Write summary of candidate performance, strengths, and areas to improve..." required>{{ interview.overall_feedback }}</textarea>
+          </div>
+
+          <hr class="my-4">
+
+          <h5 class="mb-3 fw-bold text-primary">Interview Outcome</h5>
+          
+          <div class="mb-3">
+            <label for="id_result" class="form-label fw-semibold">SME Decision</label>
+            <select class="form-select" name="result" id="id_result" required>
+              <option value="">-- Choose Result --</option>
+              <option value="SELECTED" {% if interview.result == 'SELECTED' %}selected{% endif %}>Select candidate (Route to Campus QC)</option>
+              <option value="NOT_SELECTED" {% if interview.result == 'NOT_SELECTED' %}selected{% endif %}>Reject candidate (Close Requisition)</option>
+            </select>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between border-top pt-3 mt-4">
+            <a href="{% url 'interviews:queue' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4">Submit Evaluation</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

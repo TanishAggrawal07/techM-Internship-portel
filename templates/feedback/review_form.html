@@ -1,0 +1,134 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Intern Performance Review — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Performance Review Form{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Profile & Reviews Log -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Intern Profile</h5>
+      </div>
+      <div class="card-body">
+        <h3 class="text-primary fw-bold mb-3">{{ app.requisition_id }}</h3>
+        <ul class="list-group list-group-flush mb-4 small">
+          <li class="list-group-item px-0 py-2">Intern: <strong>{{ app.full_name }}</strong></li>
+          <li class="list-group-item px-0 py-2">GID Code: <strong>{{ app.gid }}</strong></li>
+          <li class="list-group-item px-0 py-2">Internship Category: {{ app.get_internship_type_display }}</li>
+          <li class="list-group-item px-0 py-2">Onboarding Date: {{ app.onboarding_date|date:"d M Y" }}</li>
+          <li class="list-group-item px-0 py-2">University: {{ app.college_name }}</li>
+        </ul>
+
+        <h6 class="fw-bold text-secondary mb-3">Previous Reviews History</h6>
+        <div class="list-group small">
+          {% for rev in reviews %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="fw-bold text-primary">{{ rev.review_period }} Review</span>
+                <span class="badge bg-dark">Rating: {{ rev.overall_rating }}/5</span>
+              </div>
+              <div class="text-muted">Reviewed by: {{ rev.reviewed_by.get_full_name }} on {{ rev.created_at|date:"d M Y" }}</div>
+              <p class="mb-0 mt-1 small bg-light p-2 rounded">{{ rev.additional_remarks }}</p>
+            </div>
+          {% empty %}
+            <div class="text-center text-muted py-3">No performance reviews recorded yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Input Card -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-star-half text-primary me-2"></i>Performance Scorecard (1 to 5)</h5>
+        <p class="text-muted small mb-0">Assess capability: 1 = Unsatisfactory, 3 = Meets Expectations, 5 = Outstanding.</p>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" id="performance-review-form">
+          {% csrf_token %}
+          
+          <div class="mb-3">
+            <label for="id_review_period" class="form-label fw-semibold">Review Period / Phase</label>
+            <select class="form-select" name="review_period" id="id_review_period" required>
+              <option value="30-Day">30-Day Midterm Feedback (Mandatory)</option>
+              <option value="60-Day">60-Day Progress Review</option>
+              <option value="90-Day">90-Day Progress Review</option>
+              <option value="Final">Final Placement Evaluation</option>
+            </select>
+          </div>
+
+          <div class="row g-3 mb-4 bg-light p-3 rounded-3 border">
+            <div class="col-md-6">
+              <label for="id_performance_rating" class="form-label small fw-semibold">Work Performance (1-5)</label>
+              <input type="number" class="form-control" name="performance_rating" id="id_performance_rating" min="1" max="5" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_learning_progress_rating" class="form-label small fw-semibold">Learning Progress (1-5)</label>
+              <input type="number" class="form-control" name="learning_progress_rating" id="id_learning_progress_rating" min="1" max="5" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_utilization_rating" class="form-label small fw-semibold">Task Utilization (1-5)</label>
+              <input type="number" class="form-control" name="utilization_rating" id="id_utilization_rating" min="1" max="5" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_engagement_rating" class="form-label small fw-semibold">Team Engagement (1-5)</label>
+              <input type="number" class="form-control" name="engagement_rating" id="id_engagement_rating" min="1" max="5" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_professional_behaviour_rating" class="form-label small fw-semibold">Professional Behavior (1-5)</label>
+              <input type="number" class="form-control" name="professional_behaviour_rating" id="id_professional_behaviour_rating" min="1" max="5" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_overall_rating" class="form-label small fw-semibold text-primary font-bold">Overall Rating (1-5)</label>
+              <input type="number" class="form-control" name="overall_rating" id="id_overall_rating" min="1" max="5" required>
+            </div>
+          </div>
+
+          <h6 class="text-uppercase fw-bold text-secondary mb-3 small tracking-wider">Assignment Details</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label for="id_learning_path_assigned" class="form-label small fw-semibold">Learning Path Assigned</label>
+              <input type="text" class="form-control" name="learning_path_assigned" id="id_learning_path_assigned" 
+                     placeholder="e.g. AWS Cloud Fundamentals &amp; DevOps" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_project_assignment" class="form-label small fw-semibold">Specific Project Task</label>
+              <input type="text" class="form-control" name="project_assignment" id="id_project_assignment" 
+                     placeholder="e.g. Migration Sandbox Script Writing" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_assessment_type" class="form-label small fw-semibold">Assessment Model</label>
+              <input type="text" class="form-control" name="assessment_type" id="id_assessment_type" 
+                     placeholder="e.g. Weekly Code review / Demo Present" required>
+            </div>
+            <div class="col-md-6">
+              <label for="id_employment_recommendation" class="form-label small fw-semibold text-primary">Post Placement Recommendation</label>
+              <select class="form-select" name="employment_recommendation" id="id_employment_recommendation" required>
+                <option value="RECOMMENDED_FTE">Highly Recommended for FTE conversion</option>
+                <option value="RECOMMENDED_EXT">Recommended for Extension of Internship</option>
+                <option value="NO_RECOMMENDATION" selected>No specific hiring recommendation yet</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_additional_remarks" class="form-label fw-semibold">Evaluation Summary Remarks</label>
+            <textarea class="form-control" name="additional_remarks" id="id_additional_remarks" rows="4" 
+                      placeholder="Comment on internship learning curves, project code submissions..." required></textarea>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'feedback:queue' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4">Submit Evaluation</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

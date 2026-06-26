@@ -1,0 +1,144 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Action Decision — {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Approval Decision{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Left Column — Application Profile -->
+  <div class="col-lg-7">
+    
+    <!-- Profile Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Candidate Requisition Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <span class="text-muted small">Requisition Code:</span>
+            <div class="fw-bold text-primary">{{ app.requisition_id }}</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Candidate:</span>
+            <div class="fw-bold">{{ app.title }} {{ app.full_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Category &amp; Mode:</span>
+            <div class="fw-bold">{{ app.get_internship_type_display }} ({{ app.get_location_type_display }})</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Geography (Country):</span>
+            <div>{{ app.country.name }} (Region: {{ app.region }})</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Duration:</span>
+            <div>{{ app.internship_duration_weeks }} Weeks ({{ app.duration_months }} Months)</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Compensation Model:</span>
+            <div>
+              {% if app.internship_model == 'PAID' %}
+                <span class="badge bg-success">PAID INTERNSHIP (Exception Route)</span>
+              {% else %}
+                <span class="badge bg-secondary">UNPAID INTERNSHIP</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Academic Info</h6>
+        <div class="bg-light p-3 rounded-3 mb-4 small">
+          <div>Education: {{ app.education_pursuing }} in {{ app.specialization }}</div>
+          <div>Institution: {{ app.college_name }} ({{ app.college_location }})</div>
+          <div>Passing Year: {{ app.academic_year_of_passing }} (Status: {{ app.get_current_academic_status_display }})</div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Checklist Review Log (WFM SPOC)</h6>
+        {% if app.wfm_review %}
+          <div class="border rounded-3 p-3 mb-4 bg-white small">
+            <div class="row g-2 mb-2">
+              <div class="col-6">Demand Verified: <strong>{% if app.wfm_review.demand_verified %}Yes{% else %}No{% endif %}</strong></div>
+              <div class="col-6">Role Fit: <strong>{% if app.wfm_review.role_fit_verified %}Yes{% else %}No{% endif %}</strong></div>
+              <div class="col-6">Timeline Checked: <strong>{% if app.wfm_review.timeline_verified %}Yes{% else %}No{% endif %}</strong></div>
+              <div class="col-6">Capacity Available: <strong>{% if app.wfm_review.capacity_available %}Yes{% else %}No{% endif %}</strong></div>
+            </div>
+            <div class="text-muted mb-0"><strong>WFM Comments:</strong> {{ app.wfm_review.review_comments }}</div>
+            <div class="text-primary mt-2"><strong>WFM Decision Remarks:</strong> {{ app.wfm_review.decision_remarks }}</div>
+          </div>
+        {% else %}
+          <div class="alert alert-warning small p-2">WFM Review checklist data is missing!</div>
+        {% endif %}
+
+        <h6 class="fw-bold text-secondary mb-3">Attached Documents</h6>
+        <ul class="list-group small">
+          {% for doc in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-paperclip me-2 text-muted"></i>
+                <strong>{{ doc.get_doc_type_display }}:</strong> 
+                <a href="{{ doc.file.url }}" target="_blank">{{ doc.original_filename }}</a>
+              </div>
+              <span class="badge bg-secondary">{{ doc.uploaded_at|date:"d M Y" }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-muted py-2">No documents attached.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Column — Action Form -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Sign-off Decision Portal</h5>
+      </div>
+      <div class="card-body">
+        <div class="alert bg-light border-0 small text-muted mb-4">
+          You are signing off at <strong>{{ record.get_level_display }}</strong> level.
+          {% if app.is_paid_internship and record.level in 'COO CPO' %}
+            <div class="text-danger fw-bold mt-1"><i class="bi bi-exclamation-triangle-fill"></i> Paid exception approval authorization required.</div>
+          {% endif %}
+        </div>
+
+        <form method="post" id="approval-action-form">
+          {% csrf_token %}
+          
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase">Outcome Decision</label>
+            <div class="d-flex gap-3">
+              <div class="form-check flex-fill p-3 border rounded-3 text-center">
+                <input class="form-check-input ms-0 mb-2 d-block mx-auto" type="radio" name="decision" id="decision_approve" value="APPROVED" required>
+                <label class="form-check-label fw-bold text-success" for="decision_approve">
+                  <i class="bi bi-check-circle-fill d-block fs-3 mb-1"></i> Approve
+                </label>
+              </div>
+              <div class="form-check flex-fill p-3 border rounded-3 text-center">
+                <input class="form-check-input ms-0 mb-2 d-block mx-auto" type="radio" name="decision" id="decision_reject" value="REJECTED" required>
+                <label class="form-check-label fw-bold text-danger" for="decision_reject">
+                  <i class="bi bi-x-circle-fill d-block fs-3 mb-1"></i> Reject
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_remarks" class="form-label fw-semibold">Signature Remarks / Feedback</label>
+            <textarea class="form-control" name="remarks" id="id_remarks" rows="4" placeholder="Explain the logic behind this sign-off..." required></textarea>
+            <div class="form-text text-muted">Remarks are recorded in the audit log and emailed to the candidate.</div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Decision</button>
+            <a href="{% url 'approvals:approval_queue' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

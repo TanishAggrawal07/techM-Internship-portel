@@ -1,0 +1,208 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Application {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Application Details{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Left Column — Status Tracker and Timeline -->
+  <div class="col-lg-8">
+    
+    <!-- Header Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <span class="text-uppercase small text-muted font-bold tracking-wide">Requisition ID</span>
+            <h2 class="mb-0 text-primary fw-bold">{{ app.requisition_id }}</h2>
+          </div>
+          <span class="badge bg-{{ app.get_status_badge_class }} px-3 py-2" style="font-size:13px;">{{ app.get_status_display }}</span>
+        </div>
+        <p class="text-muted small mb-0">Submitted on: {{ app.submitted_at|date:"d M Y, H:i"|default:"Draft" }}</p>
+      </div>
+    </div>
+
+    <!-- Visual Stepper Progress -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Internship Process Stage</h5>
+      </div>
+      <div class="card-body">
+        <div class="workflow-steps position-relative d-flex justify-content-between text-center">
+          <div class="progress position-absolute top-50 start-50 translate-middle w-100 bg-light" style="height: 3px; z-index: 1;"></div>
+          
+          <!-- Submitted -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.submitted_at %}bg-success text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.submitted_at %}&#10003;{% else %}1{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">Submitted</div>
+          </div>
+
+          <!-- WFM Review -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.status in 'FULLY_APPROVED INTERVIEW_SCHEDULED INTERVIEW_SELECTED QC_PENDING QC_CLEARED OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}bg-success text-white{% elif app.status == 'WFM_REVIEW' %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.status in 'FULLY_APPROVED INTERVIEW_SCHEDULED INTERVIEW_SELECTED QC_PENDING QC_CLEARED OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}&#10003;{% else %}2{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">WFM SPOC</div>
+          </div>
+
+          <!-- Approvals -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.status in 'INTERVIEW_SCHEDULED INTERVIEW_SELECTED QC_PENDING QC_CLEARED OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}bg-success text-white{% elif app.status in 'SL_HEAD_APPROVED CAMPUS_HEAD_APPROVED COO_APPROVED CPO_APPROVED FULLY_APPROVED' %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.status in 'INTERVIEW_SCHEDULED INTERVIEW_SELECTED QC_PENDING QC_CLEARED OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}&#10003;{% else %}3{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">Approved</div>
+          </div>
+
+          <!-- Interview -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.status in 'QC_PENDING QC_CLEARED OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}bg-success text-white{% elif app.status in 'INTERVIEW_SCHEDULED INTERVIEW_SELECTED' %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.status in 'QC_PENDING QC_CLEARED OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}&#10003;{% else %}4{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">SME Evaluation</div>
+          </div>
+
+          <!-- QC check -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.status in 'OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}bg-success text-white{% elif app.status in 'QC_PENDING QC_CLEARED' %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.status in 'OFFER_RELEASED OFFER_ACCEPTED ONBOARDING ACTIVE COMPLETED' %}&#10003;{% else %}5{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">QC &amp; NOC</div>
+          </div>
+
+          <!-- Offer -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.status in 'ONBOARDING ACTIVE COMPLETED' %}bg-success text-white{% elif app.status in 'OFFER_RELEASED OFFER_ACCEPTED' %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.status in 'ONBOARDING ACTIVE COMPLETED' %}&#10003;{% else %}6{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">Offer Released</div>
+          </div>
+
+          <!-- Active -->
+          <div class="step-item d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {% if app.status == 'COMPLETED' %}bg-success text-white{% elif app.status == 'ACTIVE' %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width:36px;height:36px;font-weight:600;">
+              {% if app.status == 'COMPLETED' %}&#10003;{% else %}7{% endif %}
+            </div>
+            <div class="small mt-1 text-muted" style="font-size: 11px;">Active Intern</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit logs -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Application History Timeline</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="timeline">
+          {% for log in status_logs %}
+            <div class="timeline-item d-flex gap-3 mb-3 border-left pb-2" style="border-left: 2px solid var(--steel-grey); padding-left: 15px;">
+              <div class="timeline-marker bg-secondary rounded-circle" style="width: 12px; height: 12px; margin-left: -22px; margin-top: 6px;"></div>
+              <div>
+                <div class="fw-semibold small text-primary">{{ log.to_status }}</div>
+                <div class="text-muted small" style="font-size:12px;">
+                  Changed by {{ log.changed_by.get_role_display|default:"System" }} — {{ log.changed_at|date:"d M Y H:i" }}
+                </div>
+                {% if log.remarks %}
+                  <p class="mb-0 text-dark small mt-1 bg-light p-2 rounded-2">{{ log.remarks }}</p>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted small text-center mb-0">No timeline entries.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Column — Summary Details & Documents -->
+  <div class="col-lg-4">
+    
+    <!-- Quick Actions Panel -->
+    {% if app.status == 'OFFER_RELEASED' or app.status == 'OFFER_ACCEPTED' or app.status == 'ACTIVE' %}
+      <div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10">
+        <div class="card-body">
+          <h6 class="fw-bold text-primary"><i class="bi bi-lightning-fill me-1"></i> Action Required</h6>
+          <p class="small text-muted mb-3">Please proceed with the next step of your onboarding:</p>
+          
+          {% if app.status == 'OFFER_RELEASED' %}
+            <a href="{% url 'offers:view_offer' app.pk %}" class="btn btn-sm btn-success w-100">Review &amp; Accept Offer</a>
+          {% endif %}
+          
+          {% if app.status == 'OFFER_ACCEPTED' %}
+            <a href="{% url 'onboarding:upload_docs' app.pk %}" class="btn btn-sm btn-warning w-100">Upload Onboarding Docs</a>
+          {% endif %}
+
+          {% if app.status == 'ACTIVE' %}
+            <div class="small bg-white p-2 rounded border text-success fw-bold">
+              ✓ Verified GID: {{ app.gid }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Requisition details -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Internship Details</h5>
+      </div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush mb-0 small">
+          <li class="list-group-item py-2 px-0 d-flex justify-content-between">
+            <span class="text-muted">Type:</span>
+            <span class="fw-bold">{{ app.get_internship_type_display }}</span>
+          </li>
+          <li class="list-group-item py-2 px-0 d-flex justify-content-between">
+            <span class="text-muted">Model:</span>
+            <span class="fw-bold text-uppercase">{{ app.internship_model }}</span>
+          </li>
+          <li class="list-group-item py-2 px-0 d-flex justify-content-between">
+            <span class="text-muted">Location Mode:</span>
+            <span class="fw-bold text-uppercase">{{ app.get_location_type_display }}</span>
+          </li>
+          <li class="list-group-item py-2 px-0 d-flex justify-content-between">
+            <span class="text-muted">Duration:</span>
+            <span class="fw-bold">{{ app.internship_duration_weeks }} Weeks ({{ app.duration_months }} mo)</span>
+          </li>
+          <li class="list-group-item py-2 px-0 d-flex justify-content-between">
+            <span class="text-muted">Country:</span>
+            <span class="fw-bold">{{ app.country.name|default:"-" }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Attached Documents</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush small">
+          {% for doc in documents %}
+            <li class="list-group-item py-3 px-3">
+              <div class="fw-bold">{{ doc.get_doc_type_display }}</div>
+              <a href="{{ doc.file.url }}" target="_blank" class="small text-decoration-none">{{ doc.original_filename }}</a>
+              <div class="mt-1">
+                {% if doc.is_verified %}
+                  <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size:10px;">Verified</span>
+                {% else %}
+                  <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25" style="font-size:10px;">Pending verification</span>
+                {% endif %}
+              </div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-muted py-3">No files uploaded.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

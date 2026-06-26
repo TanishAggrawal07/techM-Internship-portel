@@ -1,0 +1,90 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Interview &amp; Evaluations — TechM Internship Portal{% endblock %}
+{% block topbar_title %}SME Interview Portal{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1>Interview &amp; Evaluation Queue</h1>
+  <p class="text-muted">Schedule technical interviews and record evaluation feedback for approved candidates.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 border-bottom border-light">
+    <h5 class="mb-0 fw-bold">Candidate Interview Pipeline</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Requisition ID</th>
+          <th>Candidate</th>
+          <th>Domain</th>
+          <th>Geography</th>
+          <th>Current Status</th>
+          <th>Interview Details</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in page_obj %}
+          <tr>
+            <td>
+              <span class="fw-semibold text-primary">{{ app.requisition_id }}</span>
+            </td>
+            <td>
+              <div>{{ app.full_name }}</div>
+              <span class="text-muted small" style="font-size:11px;">{{ app.email }}</span>
+            </td>
+            <td>{{ app.get_internship_type_display }}</td>
+            <td>{{ app.get_location_type_display }} ({{ app.country.name }})</td>
+            <td><span class="badge bg-{{ app.get_status_badge_class }}">{{ app.get_status_display }}</span></td>
+            <td>
+              {% if app.interview.scheduled_date %}
+                <div class="small fw-semibold"><i class="bi bi-calendar-event me-1"></i> {{ app.interview.scheduled_date|date:"d M Y, H:i" }}</div>
+                <div class="small text-muted text-uppercase">Mode: {{ app.interview.interview_mode }}</div>
+              {% else %}
+                <span class="text-muted small">Not Scheduled</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <a href="{% url 'interviews:schedule' app.pk %}" class="btn btn-sm btn-outline-primary">
+                  Schedule
+                </a>
+                {% if app.interview.scheduled_date %}
+                  <a href="{% url 'interviews:evaluate' app.interview.pk %}" class="btn btn-sm btn-primary">
+                    Record Evaluation
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              No candidates are currently waiting in the interview queue.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white border-0 py-3">
+      <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center mb-0 small">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a></li>
+          {% endif %}
+          <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

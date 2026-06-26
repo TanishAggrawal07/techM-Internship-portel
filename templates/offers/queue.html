@@ -1,0 +1,68 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Offer Generation Queue — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Offer Desk Operations{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1>Offer Desk Management</h1>
+  <p class="text-muted">Generate and release internship offer letters for cleared candidates.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 border-bottom border-light">
+    <h5 class="mb-0 fw-bold">Candidates Cleared for Offer</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Requisition ID</th>
+          <th>Candidate</th>
+          <th>Domain</th>
+          <th>Geography</th>
+          <th>Model</th>
+          <th>Duration</th>
+          <th>QC Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in page_obj %}
+          <tr>
+            <td>
+              <span class="fw-semibold text-primary">{{ app.requisition_id }}</span>
+            </td>
+            <td>
+              <div>{{ app.full_name }}</div>
+              <span class="text-muted small" style="font-size:11px;">{{ app.email }}</span>
+            </td>
+            <td>{{ app.get_internship_type_display }}</td>
+            <td>{{ app.get_location_type_display }} ({{ app.country.name }})</td>
+            <td>
+              {% if app.internship_model == 'PAID' %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Paid</span>
+              {% else %}
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">Unpaid</span>
+              {% endif %}
+            </td>
+            <td>{{ app.internship_duration_weeks }} wks</td>
+            <td>{{ app.updated_at|date:"d M Y" }}</td>
+            <td class="text-end">
+              <a href="{% url 'offers:generate_offer' app.pk %}" class="btn btn-sm btn-primary">
+                Generate Offer
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              No candidates are currently awaiting offer letters.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Schedule Interview — {{ app.requisition_id }} — TechM Internship Portal{% block title %}{% endblock %}{% endblock %}
+{% block topbar_title %}Schedule Interview{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-calendar-plus text-primary me-2"></i>Schedule Candidate Interview</h5>
+        <p class="text-muted small mb-0">Set up SME panel timing and connection details for <strong>{{ app.requisition_id }}</strong></p>
+      </div>
+      <div class="card-body p-4">
+        
+        <div class="bg-light p-3 rounded-3 mb-4 small">
+          <div class="row g-2">
+            <div class="col-md-6">Candidate: <strong>{{ app.full_name }}</strong></div>
+            <div class="col-md-6">Category: <strong>{{ app.get_internship_type_display }}</strong></div>
+            <div class="col-md-6">Geography: {{ app.get_location_type_display }} ({{ app.country.name }})</div>
+            <div class="col-md-6">Email: {{ app.email }}</div>
+          </div>
+        </div>
+
+        <form method="post" id="interview-schedule-form">
+          {% csrf_token %}
+          
+          <div class="mb-3">
+            <label for="id_scheduled_date" class="form-label fw-semibold">Interview Date &amp; Time</label>
+            <input type="datetime-local" class="form-control" name="scheduled_date" id="id_scheduled_date" 
+                   value="{{ interview.scheduled_date|date:'Y-m-d\TH:i' }}" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_interview_mode" class="form-label fw-semibold">Interview Mode</label>
+            <select class="form-select" name="interview_mode" id="id_interview_mode" required>
+              <option value="VIDEO" {% if interview.interview_mode == 'VIDEO' %}selected{% endif %}>Video Call (Teams/GMeet)</option>
+              <option value="IN_PERSON" {% if interview.interview_mode == 'IN_PERSON' %}selected{% endif %}>In Person (Office Location)</option>
+              <option value="PHONE" {% if interview.interview_mode == 'PHONE' %}selected{% endif %}>Phone Call</option>
+            </select>
+          </div>
+
+          <div class="mb-3" id="meeting-link-group">
+            <label for="id_meeting_link" class="form-label fw-semibold">Meeting Video Link</label>
+            <input type="url" class="form-control" name="meeting_link" id="id_meeting_link" 
+                   value="{{ interview.meeting_link }}" placeholder="https://teams.microsoft.com/...">
+          </div>
+
+          <div class="mb-4 d-none" id="meeting-loc-group">
+            <label for="id_meeting_location" class="form-label fw-semibold">Office Location / Cabin</label>
+            <input type="text" class="form-control" name="meeting_location" id="id_meeting_location" 
+                   value="{{ interview.meeting_location }}" placeholder="e.g. Bangalore Block A, Cabin 302">
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'interviews:queue' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4">Save &amp; Schedule</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Show/Hide fields based on mode
+  const modeSelect = document.getElementById('id_interview_mode');
+  const linkGroup = document.getElementById('meeting-link-group');
+  const locGroup = document.getElementById('meeting-loc-group');
+
+  const adjustFields = () => {
+    if (modeSelect.value === 'IN_PERSON') {
+      linkGroup.classList.add('d-none');
+      locGroup.classList.remove('d-none');
+    } else {
+      linkGroup.classList.remove('d-none');
+      locGroup.classList.add('d-none');
+    }
+  };
+
+  if (modeSelect) {
+    modeSelect.addEventListener('change', adjustFields);
+    adjustFields();
+  }
+</script>
+{% endblock %}

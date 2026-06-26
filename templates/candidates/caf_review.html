@@ -1,0 +1,176 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Review &amp; Submit (CAF Step 3) — TechM Internship Portal{% endblock %}
+{% block topbar_title %}Internship Application Process{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10 col-xl-8">
+
+    <!-- Stepper Header -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-around text-center position-relative">
+          <div class="position-absolute top-50 start-50 translate-middle w-75 bg-light" style="height: 2px; z-index: 1;"></div>
+          
+          <!-- Step 1 -->
+          <div class="d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle bg-primary bg-opacity-25 text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;font-weight:600;">1</div>
+            <div class="mt-2 small text-muted">Profile Building</div>
+          </div>
+          
+          <!-- Step 2 -->
+          <div class="d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle bg-primary bg-opacity-25 text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;font-weight:600;">2</div>
+            <div class="mt-2 small text-muted">Registration Form</div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="d-flex flex-column align-items-center position-relative" style="z-index: 2;">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:40px;height:40px;font-weight:600;">3</div>
+            <div class="mt-2 small fw-bold">Review &amp; Submit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Review Application Details -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 border-bottom border-light">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-eye text-primary me-2"></i>Review Application Details</h5>
+        <p class="text-muted small mb-0">Inspect details and verify documents before locking submission</p>
+      </div>
+      <div class="card-body p-4">
+        
+        <!-- Requisition Code and Types -->
+        <div class="row g-3 mb-4 bg-light p-3 rounded-3">
+          <div class="col-md-4">
+            <span class="text-muted small text-uppercase block font-semibold">Internship Category</span>
+            <div class="fw-bold text-dark">{{ app.get_internship_type_display }}</div>
+          </div>
+          <div class="col-md-4">
+            <span class="text-muted small text-uppercase block font-semibold">Location Mode</span>
+            <div class="fw-bold text-dark">{{ app.get_location_type_display }}</div>
+          </div>
+          <div class="col-md-4">
+            <span class="text-muted small text-uppercase block font-semibold">Internship Model</span>
+            <div class="fw-bold text-dark">
+              {% if app.internship_model == 'PAID' %}
+                <span class="badge bg-success">Paid (Exception Route)</span>
+              {% else %}
+                <span class="badge bg-secondary">Unpaid (Standard)</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person me-2"></i>Personal &amp; Academic Info</h6>
+        <table class="table table-bordered table-sm small mb-4">
+          <tbody>
+            <tr>
+              <th class="w-25 bg-light">Full Name</th>
+              <td>{{ app.title }} {{ app.full_name }}</td>
+              <th class="w-25 bg-light">Email Address</th>
+              <td>{{ app.email }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Phone No.</th>
+              <td>{{ app.phone }}</td>
+              <th class="bg-light">Date of Birth</th>
+              <td>{{ app.date_of_birth|date:"d M Y" }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Birthplace</th>
+              <td>{{ app.birth_location }}, {{ app.birth_country }}</td>
+              <th class="bg-light">Address</th>
+              <td>{{ app.address }}, {{ app.city }}, {{ app.state }} — {{ app.pin_code }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Education / Specialization</th>
+              <td>{{ app.education_pursuing }} ({{ app.specialization }})</td>
+              <th class="bg-light">College / Location</th>
+              <td>{{ app.college_name }} ({{ app.college_location }})</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Academic Status</th>
+              <td>{{ app.get_current_academic_status_display }}</td>
+              <th class="bg-light">Year of Passing</th>
+              <td>{{ app.academic_year_of_passing }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-geo-alt me-2"></i>Internship Preferences &amp; Compliance</h6>
+        <table class="table table-bordered table-sm small mb-4">
+          <tbody>
+            <tr>
+              <th class="w-25 bg-light">Region / Country</th>
+              <td>{{ app.region }} / {{ app.country.name }}</td>
+              <th class="w-25 bg-light">Preferred Location</th>
+              <td>{{ app.preferred_location }}</td>
+            </tr>
+            <tr>
+              <th class="bg-light">Duration (Weeks)</th>
+              <td>{{ app.internship_duration_weeks }} weeks ({{ app.duration_months }} Months)</td>
+              <th class="bg-light">Visa Parameters</th>
+              <td>{{ app.visa_status|default:"Not Applicable (Offshore)" }}</td>
+            </tr>
+            {% if app.relative_name %}
+              <tr>
+                <th class="bg-light">Relative referral</th>
+                <td colspan="3">
+                  Referral: <strong>{{ app.relative_name }}</strong> (ID: {{ app.relative_emp_id }}), Designation: {{ app.relative_designation }}, Office: {{ app.relative_location }}
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-file-earmark-check me-2"></i>Attached Supporting Documents</h6>
+        <ul class="list-group mb-4">
+          {% for doc in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center small">
+              <div>
+                <i class="bi bi-paperclip me-2 text-muted"></i>
+                <strong>{{ doc.get_doc_type_display }}:</strong> 
+                <a href="{{ doc.file.url }}" target="_blank" class="text-decoration-none">{{ doc.original_filename }}</a>
+              </div>
+              <span class="badge bg-secondary">{{ doc.uploaded_at|date:"d M Y" }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-danger small py-3">
+              No documents attached! Minimum: Resume and college NOC.
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="bg-light p-3 rounded-3 mb-4 small text-muted">
+          <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Compliance &amp; Requisition Code</h6>
+          By clicking <strong>Submit Application</strong>, you certify that all information provided matches official government and university documentation. Upon submission, a unique Tech Mahindra Requisition ID will be generated, and your application will undergo compliance verification.
+        </div>
+
+        <form method="post" id="caf-review-form">
+          {% csrf_token %}
+          <div class="d-flex align-items-center justify-content-between border-top pt-3">
+            <a href="{% url 'candidates:caf_step2' app.pk %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i> Go Back
+            </a>
+            
+            {% if window_open or settings.BYPASS_WINDOW_VALIDATION %}
+              <button type="submit" class="btn btn-danger px-4">
+                Submit Application <i class="bi bi-check-circle ms-1"></i>
+              </button>
+            {% else %}
+              <button type="button" class="btn btn-danger px-4" disabled>
+                Recruitment Windows Closed
+              </button>
+            {% endif %}
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

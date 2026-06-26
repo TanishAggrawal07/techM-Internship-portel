@@ -1,0 +1,60 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Register — TechM Internship Portal{% endblock %}
+
+{% block auth_content %}
+<div class="auth-card auth-card-wide">
+  <div class="auth-logo">
+    <div style="width:52px;height:52px;background:var(--mahindra-red);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+    </div>
+    <h2>Create Account</h2>
+    <p>Register to apply for a TechM internship</p>
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label">First Name *</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<div class="invalid-feedback d-block">{{ form.first_name.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-6">
+        <label class="form-label">Last Name *</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}<div class="invalid-feedback d-block">{{ form.last_name.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email Address *</label>
+      {{ form.email }}
+      {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Phone Number *</label>
+      {{ form.phone }}
+      {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password *</label>
+      {{ form.password1 }}
+      {% if form.password1.errors %}<div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="mb-4">
+      <label class="form-label">Confirm Password *</label>
+      {{ form.password2 }}
+      {% if form.password2.errors %}<div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>{% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">Create Account</button>
+  </form>
+
+  <p class="text-center mb-0" style="font-size:13px;color:var(--text-secondary);">
+    Already have an account? <a href="{% url 'accounts:candidate_login' %}" class="fw-600">Sign In</a>
+  </p>
+</div>
+{% endblock %}

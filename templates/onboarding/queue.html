@@ -1,0 +1,72 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Onboarding Queue — TechM Internship Portal{% block title %}{% endblock %}{% endblock %}
+{% block topbar_title %}Onboarding Queue{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1>Intern Onboarding Console</h1>
+  <p class="text-muted">Perform document audits, coordinate GID requests with the RPA bot, and allocate IT assets.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 border-bottom border-light">
+    <h5 class="mb-0 fw-bold">Active Onboarding Cases</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>Requisition ID</th>
+          <th>Candidate</th>
+          <th>Domain</th>
+          <th>Reporting Location</th>
+          <th>Onboarding Checklist</th>
+          <th>Onboarding Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in page_obj %}
+          <tr>
+            <td>
+              <span class="fw-semibold text-primary">{{ app.requisition_id }}</span>
+            </td>
+            <td>
+              <div>{{ app.full_name }}</div>
+              <span class="text-muted small" style="font-size:11px;">{{ app.email }}</span>
+            </td>
+            <td>{{ app.get_internship_type_display }}</td>
+            <td>{{ app.preferred_location }}</td>
+            <td>
+              {% if app.onboarding.is_complete %}
+                <span class="text-success small fw-semibold">&#10003; All Items Complete</span>
+              {% else %}
+                <span class="text-warning small fw-semibold">Audit Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if app.onboarding.gid_value %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">{{ app.onboarding.gid_value }}</span>
+              {% else %}
+                <span class="badge bg-secondary">GID Not Created</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'onboarding:checklist' app.pk %}" class="btn btn-sm btn-primary">
+                Checklist Audit
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              No candidates are currently undergoing onboarding.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

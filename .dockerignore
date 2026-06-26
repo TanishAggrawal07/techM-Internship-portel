@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.toast
+.tracker
+.ipython
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Environment and local settings
+.env
+.env.example
+
+# Version control and IDEs
+.git/
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

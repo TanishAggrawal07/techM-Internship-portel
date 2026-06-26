@@ -1,0 +1,148 @@
+{% extends "base_portal.html" %}
+
+{% block title %}Assess Application {{ app.requisition_id }} — TechM Internship Portal{% endblock %}
+{% block topbar_title %}WFM Assessment Details{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Left Column — Application Profile and Resume -->
+  <div class="col-lg-7">
+    
+    <!-- Profile Card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Candidate Profile</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <span class="text-muted small">Full Name:</span>
+            <div class="fw-bold">{{ app.title }} {{ app.full_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Email:</span>
+            <div>{{ app.email }}</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Category &amp; Mode:</span>
+            <div class="fw-bold text-primary">{{ app.get_internship_type_display }} ({{ app.get_location_type_display }})</div>
+          </div>
+          <div class="col-md-6">
+            <span class="text-muted small">Preferred Location:</span>
+            <div>{{ app.preferred_location }}</div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Academic Qualifications</h6>
+        <div class="bg-light p-3 rounded-3 mb-4 small">
+          <div>Course: <strong>{{ app.education_pursuing }} ({{ app.specialization }})</strong></div>
+          <div>College: {{ app.college_name }} ({{ app.college_location }})</div>
+          <div>Status: {{ app.get_current_academic_status_display }} — Year of Passing: {{ app.academic_year_of_passing }}</div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Skills &amp; Profile Summary</h6>
+        <div class="p-3 border rounded-3 mb-4 bg-white small">
+          <div class="mb-2"><strong>Skills:</strong> {{ app.skills|default:"None listed" }}</div>
+          <div style="white-space: pre-wrap;">{{ app.about }}</div>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3">Attached Documents</h6>
+        <ul class="list-group small">
+          {% for doc in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-paperclip me-2 text-muted"></i>
+                <strong>{{ doc.get_doc_type_display }}:</strong> 
+                <a href="{{ doc.file.url }}" target="_blank">{{ doc.original_filename }}</a>
+              </div>
+              <span class="badge bg-secondary">{{ doc.uploaded_at|date:"d M Y" }}</span>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-center text-danger py-3">No documents uploaded!</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Column — Review Checklist and Decision -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-shield-check text-primary me-2"></i>WFM Review Checklist</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" id="wfm-review-form">
+          {% csrf_token %}
+          
+          <div class="mb-4">
+            <h6 class="fw-bold text-secondary mb-2 small text-uppercase">Checklist Verification</h6>
+            
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="demand_verified" id="id_demand_verified" {% if review.demand_verified %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_demand_verified">Internship Demand Verified</label>
+              <div class="form-text small">Check if there is a matching business demand for this role.</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="role_fit_verified" id="id_role_fit_verified" {% if review.role_fit_verified %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_role_fit_verified">Role Fitment Verified</label>
+              <div class="form-text small">Check if the candidate profile aligns with technical/non-technical roles.</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="timeline_verified" id="id_timeline_verified" {% if review.timeline_verified %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_timeline_verified">Timeline &amp; Duration Approved</label>
+              <div class="form-text small">Ensure dates match standard 1-6 months limits.</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="capacity_available" id="id_capacity_available" {% if review.capacity_available %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_capacity_available">Delivery Capacity Available</label>
+              <div class="form-text small">Verify availability of workspace, mentors, and licenses.</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="resume_reviewed" id="id_resume_reviewed" {% if review.resume_reviewed %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="id_resume_reviewed">Candidate Profile/Resume Checked</label>
+              <div class="form-text small">Confirm education certificate &amp; resume files look valid.</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_review_comments" class="form-label fw-bold small text-uppercase">Checklist Review Comments</label>
+            <textarea class="form-control" name="review_comments" id="id_review_comments" rows="3" placeholder="General WFM verification notes...">{{ review.review_comments }}</textarea>
+          </div>
+
+          <hr class="my-4">
+
+          <h5 class="mb-3 fw-bold text-primary"><i class="bi bi-pencil-square me-2"></i>Action Decision</h5>
+          
+          <div class="mb-3">
+            <label for="id_decision" class="form-label fw-semibold">WFM Outcome</label>
+            <select class="form-select" name="decision" id="id_decision" required>
+              <option value="">-- Choose Decision --</option>
+              <option value="APPROVED" {% if review.decision == 'APPROVED' %}selected{% endif %}>Approve (Route to WFM SL Head)</option>
+              <option value="HELD" {% if review.decision == 'HELD' %}selected{% endif %}>Put on Hold (Re-review Later)</option>
+              <option value="REJECTED" {% if review.decision == 'REJECTED' %}selected{% endif %}>Reject (Close Application)</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_decision_remarks" class="form-label fw-semibold">Action Remarks</label>
+            <textarea class="form-control" name="decision_remarks" id="id_decision_remarks" rows="3" placeholder="Explain the rationale behind the approval/hold/rejection..." required>{{ review.decision_remarks }}</textarea>
+            <div class="form-text text-muted">This comment is logged in audit history and notified to candidate.</div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Assessment</button>
+            <a href="{% url 'approvals:wfm_queue' %}" class="btn btn-outline-secondary">Back to Queue</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
